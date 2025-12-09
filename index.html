@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Equipment Rental System | Company Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            min-height: 95vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 8px;
+            background: rgba(255,255,255,0.15);
+            padding: 6px;
+            border-radius: 50px;
+        }
+
+        .role-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 50px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .role-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            min-height: 70vh;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Cards */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-icon.blue { background: #dbeafe; color: var(--primary); }
+        .card-icon.green { background: #d1fae5; color: var(--secondary); }
+        .card-icon.red { background: #fee2e2; color: var(--danger); }
+        .card-icon.yellow { background: #fef3c7; color: var(--warning); }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Equipment Grid */
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .equipment-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .equipment-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .equipment-image {
+            height: 200px;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 3rem;
+        }
+
+        .equipment-info {
+            padding: 1.5rem;
+        }
+
+        .equipment-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .equipment-desc {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .equipment-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .status-available { background: #d1fae5; color: #065f46; }
+        .status-booked { background: #fef3c7; color: #92400e; }
+        .status-damaged { background: #fee2e2; color: #991b1b; }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Calendar */
+        .calendar-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 20px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover {
+            background: #f3f4f6;
+        }
+
+        .calendar-day.booked {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .calendar-day.available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .calendar-day.selected {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1001;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .nav-tabs {
+                overflow-x: auto;
+                padding: 0 1rem;
+            }
+            
+            .equipment-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-toolbox"></i>
+                <h1>Internal Equipment Rental</h1>
+            </div>
+            
+            <div class="user-controls">
+                <div class="role-selector">
+                    <button class="role-btn active" onclick="switchRole('admin')">Admin</button>
+                    <button class="role-btn" onclick="switchRole('staff')">Staff</button>
+                    <button class="role-btn" onclick="switchRole('warehouse')">Warehouse</button>
+                </div>
+                
+                <div class="user-info">
+                    <div class="avatar">AJ</div>
+                    <div>
+                        <div style="font-weight: 500;">Admin User</div>
+                        <div style="font-size: 0.85rem; opacity: 0.9;">admin@company.com</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">
+                <i class="fas fa-chart-bar"></i> Dashboard
+            </button>
+            <button class="tab" onclick="switchTab('equipment')">
+                <i class="fas fa-tools"></i> Equipment
+            </button>
+            <button class="tab" onclick="switchTab('bookings')">
+                <i class="fas fa-calendar-check"></i> Bookings
+            </button>
+            <button class="tab" onclick="switchTab('warehouse')">
+                <i class="fas fa-warehouse"></i> Warehouse
+            </button>
+            <button class="tab" onclick="switchTab('reports')">
+                <i class="fas fa-file-alt"></i> Reports
+            </button>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view active">
+                <h2 style="margin-bottom: 1.5rem;">Admin Dashboard</h2>
+                
+                <div class="dashboard-cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Active Bookings</div>
+                            <div class="card-icon blue">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="active-bookings">24</div>
+                        <div class="card-subtitle">Currently in use</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Available Equipment</div>
+                            <div class="card-icon green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="available-equipment">42</div>
+                        <div class="card-subtitle">Ready for booking</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Pending Returns</div>
+                            <div class="card-icon yellow">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="pending-returns">8</div>
+                        <div class="card-subtitle">Due in next 3 days</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">Damaged Items</div>
+                            <div class="card-icon red">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="damaged-items">3</div>
+                        <div class="card-subtitle">Require repair</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-top: 30px;">
+                    <div>
+                        <h3 style="margin-bottom: 1rem;">Recent Bookings</h3>
+                        <div class="table-container">
+                            <table id="recent-bookings">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>User</th>
+                                        <th>Period</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 1rem;">System Alerts</h3>
+                        <div id="alerts-container">
+                            <!-- Alerts will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Equipment View -->
+            <div id="equipment-view" class="view">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>Equipment Catalog</h2>
+                    <button class="btn btn-primary" onclick="openAddEquipmentModal()">
+                        <i class="fas fa-plus"></i> Add New Equipment
+                    </button>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <input type="text" id="search-equipment" placeholder="Search equipment..." style="max-width: 300px;" 
+                           onkeyup="searchEquipment()">
+                </div>
+                
+                <div class="equipment-grid" id="equipment-container">
+                    <!-- Equipment cards will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Bookings View -->
+            <div id="bookings-view" class="view">
+                <h2 style="margin-bottom: 1.5rem;">Bookings & Calendar</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div>
+                        <div style="background: white; border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border);">
+                            <h3 style="margin-bottom: 1rem;">New Booking</h3>
+                            <form id="booking-form">
+                                <div class="form-group">
+                                    <label>Select Equipment</label>
+                                    <select id="booking-equipment" required>
+                                        <option value="">Choose equipment...</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Start Date</label>
+                                    <input type="date" id="start-date" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>End Date</label>
+                                    <input type="date" id="end-date" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>Shipping Address (for DHL)</label>
+                                    <textarea id="shipping-address" rows="3" placeholder="Enter shipping address..."></textarea>
+                                </div>
+                                
+                                <div id="dhl-rates" style="display: none; margin: 1rem 0; padding: 1rem; background: #f0f9ff; border-radius: 8px;">
+                                    <h4>DHL Shipping Rates</h4>
+                                    <div id="rate-display"></div>
+                                </div>
+                                
+                                <button type="button" class="btn btn-primary btn-block" onclick="calculateDHL()">
+                                    <i class="fas fa-shipping-fast"></i> Calculate DHL Rates
+                                </button>
+                                
+                                <button type="button" class="btn btn-success btn-block" style="margin-top: 10px;" onclick="submitBooking()">
+                                    <i class="fas fa-check"></i> Confirm Booking
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <h3>Global Availability Calendar</h3>
+                                <div>
+                                    <button onclick="prevMonth()"><i class="fas fa-chevron-left"></i></button>
+                                    <span id="current-month" style="margin: 0 10px;">June 2024</span>
+                                    <button onclick="nextMonth()"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                            </div>
+                            <div class="calendar-grid" id="calendar">
+                                <!-- Calendar will be generated here -->
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <h3>Your Bookings</h3>
+                            <div class="table-container">
+                                <table id="my-bookings">
+                                    <thead>
+                                        <tr>
+                                            <th>Equipment</th>
+                                            <th>Dates</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Warehouse View -->
+            <div id="warehouse-view" class="view">
+                <h2 style="margin-bottom: 1.5rem;">Warehouse Portal</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Scan Return</h3>
+                            </div>
+                            <div style="padding: 1.5rem;">
+                                <div class="form-group">
+                                    <label>Scan Barcode or Enter Equipment ID</label>
+                                    <div style="display: flex; gap: 10px;">
+                                        <input type="text" id="scan-input" placeholder="Scan barcode...">
+                                        <button class="btn btn-primary" onclick="simulateScan()">
+                                            <i class="fas fa-barcode"></i> Scan
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div id="scan-result" style="display: none; margin-top: 1.5rem;">
+                                    <h4>Return Processing</h4>
+                                    <div id="equipment-details"></div>
+                                    
+                                    <div class="form-group">
+                                        <label>Condition Checklist</label>
+                                        <div style="margin: 10px 0;">
+                                            <label><input type="checkbox" id="condition1"> No visible damage</label><br>
+                                            <label><input type="checkbox" id="condition2"> All accessories present</label><br>
+                                            <label><input type="checkbox" id="condition3"> Clean and functional</label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>Damage Notes (if any)</label>
+                                        <textarea id="damage-notes" rows="3" placeholder="Describe any damage..."></textarea>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>Upload Damage Photos</label>
+                                        <input type="file" id="damage-photos" accept="image/*" multiple>
+                                    </div>
+                                    
+                                    <button class="btn btn-success" onclick="processReturn()">
+                                        <i class="fas fa-check-circle"></i> Complete Return
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div style="margin-bottom: 20px;">
+                            <h3>Today's Returns</h3>
+                            <div class="table-container">
+                                <table id="today-returns">
+                                    <thead>
+                                        <tr>
+                                            <th>Equipment</th>
+                                            <th>User</th>
+                                            <th>Scheduled Return</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h3>Damaged Items Log</h3>
+                            <div class="table-container">
+                                <table id="damaged-items-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Equipment</th>
+                                            <th>Damage Date</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports View -->
+            <div id="reports-view" class="view">
+                <h2 style="margin-bottom: 1.5rem;">Reports & Analytics</h2>
+                
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div>
+                        <canvas id="usage-chart" height="250"></canvas>
+                    </div>
+                    
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Export Reports</h3>
+                            </div>
+                            <div style="padding: 1.5rem;">
+                                <div style="margin-bottom: 1rem;">
+                                    <label>Report Type</label>
+                                    <select id="report-type" style="margin-bottom: 15px;">
+                                        <option value="bookings">Booking History</option>
+                                        <option value="equipment">Equipment Usage</option>
+                                        <option value="damage">Damage Reports</option>
+                                        <option value="users">User Activity</option>
+                                    </select>
+                                    
+                                    <label>Date Range</label>
+                                    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                                        <input type="date" id="report-start">
+                                        <input type="date" id="report-end">
+                                    </div>
+                                    
+                                    <label>Format</label>
+                                    <div style="margin-bottom: 15px;">
+                                        <label><input type="radio" name="format" value="csv" checked> CSV</label>
+                                        <label style="margin-left: 15px;"><input type="radio" name="format" value="excel"> Excel</label>
+                                    </div>
+                                    
+                                    <button class="btn btn-primary btn-block" onclick="exportReport()">
+                                        <i class="fas fa-download"></i> Export Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>Detailed Reports</h3>
+                    <div class="table-container">
+                        <table id="detailed-report">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Equipment</th>
+                                    <th>User</th>
+                                    <th>Department</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Equipment Modal -->
+    <div class="modal" id="add-equipment-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Equipment</h3>
+                <button class="modal-close" onclick="closeModal('add-equipment-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="new-equipment-form">
+                    <div class="form-group">
+                        <label>Equipment Name</label>
+                        <input type="text" id="eq-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="eq-category" required>
+                            <option value="">Select category...</option>
+                            <option value="audio">Audio Equipment</option>
+                            <option value="video">Video Equipment</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="computers">Computers</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="eq-desc" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Quantity Available</label>
+                        <input type="number" id="eq-quantity" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Barcode/ID</label>
+                        <input type="text" id="eq-barcode" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mark as Bundle/Kit</label>
+                        <input type="checkbox" id="eq-bundle">
+                    </div>
+                    
+                    <button type="button" class="btn btn-success btn-block" onclick="saveEquipment()">
+                        <i class="fas fa-save"></i> Save Equipment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Booking Details Modal -->
+    <div class="modal" id="booking-details-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Booking Details</h3>
+                <button class="modal-close" onclick="closeModal('booking-details-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="booking-details-content">
+                <!-- Booking details will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification" style="display: none;">
+        <i class="fas fa-check-circle" style="color: #10b981; font-size: 1.2rem;"></i>
+        <div id="notification-text">Action completed successfully!</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // Application State
+        const state = {
+            currentRole: 'admin',
+            currentTab: 'dashboard',
+            equipment: [],
+            bookings: [],
+            currentMonth: new Date().getMonth(),
+            currentYear: new Date().getFullYear(),
+            currentBooking: null
+        };
+
+        // Sample Data
+        const sampleEquipment = [
+            { id: 1, name: "Canon EOS R5 Camera", category: "video", status: "available", desc: "Professional mirrorless camera with 45MP", barcode: "CAM001", quantity: 3 },
+            { id: 2, name: "Bose PA System", category: "audio", status: "booked", desc: "Complete portable PA system with mixer", barcode: "AUD001", quantity: 2 },
+            { id: 3, name: "MacBook Pro M2", category: "computers", status: "available", desc: "16-inch laptop for video editing", barcode: "COM001", quantity: 5 },
+            { id: 4, name: "Conference Room Set", category: "furniture", status: "available", desc: "Table + 12 chairs + projector", barcode: "FUR001", quantity: 1 },
+            { id: 5, name: "DJ Controller Set", category: "audio", status: "damaged", desc: "Pioneer DJ controller with stands", barcode: "AUD002", quantity: 1 },
+            { id: 6, name: "Video Lighting Kit", category: "video", status: "available", desc: "3-point lighting with softboxes", barcode: "VID001", quantity: 2 }
+        ];
+
+        const sampleBookings = [
+            { id: 1, equipmentId: 1, userName: "John Smith", start: "2024-06-15", end: "2024-06-20", status: "active", department: "Marketing" },
+            { id: 2, equipmentId: 2, userName: "Sarah Johnson", start: "2024-06-10", end: "2024-06-17", status: "active", department: "Events" },
+            { id: 3, equipmentId: 3, userName: "Mike Chen", start: "2024-06-18", end: "2024-06-25", status: "upcoming", department: "IT" },
+            { id: 4, equipmentId: 4, userName: "Lisa Wang", start: "2024-06-05", end: "2024-06-12", status: "completed", department: "HR" }
+        ];
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEquipment();
+            loadBookings();
+            updateDashboard();
+            renderEquipment();
+            renderCalendar();
+            updateBookingsTable();
+            updateWarehouseTables();
+            updateReports();
+            setupDatePickers();
+        });
+
+        // Role Switching
+        function switchRole(role) {
+            state.currentRole = role;
+            
+            // Update active button
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase() === role) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Update user info
+            const avatar = document.querySelector('.avatar');
+            const userName = document.querySelector('.user-info div:first-child div:first-child');
+            
+            if (role === 'admin') {
+                avatar.textContent = 'AJ';
+                userName.textContent = 'Admin User';
+                avatar.style.background = '#2563eb';
+                avatar.style.color = 'white';
+            } else if (role === 'staff') {
+                avatar.textContent = 'SM';
+                userName.textContent = 'Staff Member';
+                avatar.style.background = '#10b981';
+                avatar.style.color = 'white';
+            } else {
+                avatar.textContent = 'WT';
+                userName.textContent = 'Warehouse Team';
+                avatar.style.background = '#f59e0b';
+                avatar.style.color = 'white';
+            }
+            
+            showNotification(`Switched to ${role} view`);
+        }
+
+        // Tab Switching
+        function switchTab(tabId) {
+            state.currentTab = tabId;
+            
+            // Update active tab
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show correct view
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(`${tabId}-view`).classList.add('active');
+            
+            // Refresh view data
+            if (tabId === 'dashboard') updateDashboard();
+            if (tabId === 'equipment') renderEquipment();
+            if (tabId === 'bookings') updateBookingsTable();
+            if (tabId === 'warehouse') updateWarehouseTables();
+            if (tabId === 'reports') updateReports();
+        }
+
+        // Modal Functions
+        function openAddEquipmentModal() {
+            document.getElementById('add-equipment-modal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function openBookingModal(bookingId) {
+            const booking = state.bookings.find(b => b.id === bookingId);
+            if (!booking) return;
+            
+            const equipment = state.equipment.find(e => e.id === booking.equipmentId);
+            
+            document.getElementById('booking-details-content').innerHTML = `
+                <h4>${equipment?.name || 'Equipment'}</h4>
+                <p><strong>User:</strong> ${booking.userName}</p>
+                <p><strong>Department:</strong> ${booking.department}</p>
+                <p><strong>Period:</strong> ${booking.start} to ${booking.end}</p>
+                <p><strong>Status:</strong> <span class="status-${booking.status}">${booking.status}</span></p>
+                ${booking.shippingAddress ? `<p><strong>Shipping Address:</strong> ${booking.shippingAddress}</p>` : ''}
+                ${booking.dhlRate ? `<p><strong>DHL Rate:</strong> $${booking.dhlRate}</p>` : ''}
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="cancelBooking(${bookingId})">Cancel Booking</button>
+                    <button class="btn" onclick="closeModal('booking-details-modal')" style="margin-left: 10px;">Close</button>
+                </div>
+            `;
+            
+            document.getElementById('booking-details-modal').classList.add('active');
+        }
+
+        // Equipment Functions
+        function loadEquipment() {
+            const saved = localStorage.getItem('equipmentRental_equipment');
+            state.equipment = saved ? JSON.parse(saved) : sampleEquipment;
+        }
+
+        function saveEquipment() {
+            const name = document.getElementById('eq-name').value;
+            const category = document.getElementById('eq-category').value;
+            const desc = document.getElementById('eq-desc').value;
+            const quantity = parseInt(document.getElementById('eq-quantity').value);
+            const barcode = document.getElementById('eq-barcode').value;
+            const isBundle = document.getElementById('eq-bundle').checked;
+            
+            if (!name || !category || !desc || !barcode) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+            
+            const newEquipment = {
+                id: state.equipment.length + 1,
+                name,
+                category,
+                desc,
+                quantity,
+                barcode,
+                status: 'available',
+                isBundle
+            };
+            
+            state.equipment.push(newEquipment);
+            localStorage.setItem('equipmentRental_equipment', JSON.stringify(state.equipment));
+            
+            renderEquipment();
+            closeModal('add-equipment-modal');
+            showNotification('Equipment added successfully!');
+            
+            // Reset form
+            document.getElementById('new-equipment-form').reset();
+        }
+
+        function renderEquipment() {
+            const container = document.getElementById('equipment-container');
+            const select = document.getElementById('booking-equipment');
+            
+            container.innerHTML = '';
+            select.innerHTML = '<option value="">Choose equipment...</option>';
+            
+            state.equipment.forEach(item => {
+                // Equipment card
+                const card = document.createElement('div');
+                card.className = 'equipment-card';
+                
+                const icon = item.category === 'audio' ? 'fa-volume-up' :
+                           item.category === 'video' ? 'fa-video' :
+                           item.category === 'computers' ? 'fa-laptop' :
+                           item.category === 'furniture' ? 'fa-couch' : 'fa-toolbox';
+                
+                card.innerHTML = `
+                    <div class="equipment-image">
+                        <i class="fas ${icon}" style="color: #9ca3af;"></i>
+                    </div>
+                    <div class="equipment-info">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <h3 class="equipment-title">${item.name}</h3>
+                            <span class="equipment-status status-${item.status}">${item.status}</span>
+                        </div>
+                        <p class="equipment-desc">${item.desc}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="color: var(--gray); font-size: 0.9rem;">ID: ${item.barcode}</div>
+                                <div style="color: var(--gray); font-size: 0.9rem;">Qty: ${item.quantity}</div>
+                            </div>
+                            <div>
+                                ${item.status === 'available' ? 
+                                    `<button class="btn btn-primary" onclick="bookEquipment(${item.id})">
+                                        <i class="fas fa-calendar-plus"></i> Book
+                                    </button>` : 
+                                    `<button class="btn" disabled>Not Available</button>`
+                                }
+                                ${state.currentRole === 'admin' ? 
+                                    `<button class="btn" onclick="editEquipment(${item.id})" style="margin-left: 8px;">
+                                        <i class="fas fa-edit"></i>
+                                    </button>` : ''
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+                
+                // Add to select dropdown
+                if (item.status === 'available') {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = `${item.name} (${item.barcode})`;
+                    select.appendChild(option);
+                }
+            });
+            
+            updateDashboard();
+        }
+
+        function searchEquipment() {
+            const searchTerm = document.getElementById('search-equipment').value.toLowerCase();
+            const cards = document.querySelectorAll('.equipment-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.equipment-title').textContent.toLowerCase();
+                const desc = card.querySelector('.equipment-desc').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function bookEquipment(equipmentId) {
+            switchTab('bookings');
+            document.getElementById('booking-equipment').value = equipmentId;
+            showNotification('Equipment selected for booking');
+        }
+
+        // Booking Functions
+        function loadBookings() {
+            const saved = localStorage.getItem('equipmentRental_bookings');
+            state.bookings = saved ? JSON.parse(saved) : sampleBookings;
+        }
+
+        function submitBooking() {
+            const equipmentId = parseInt(document.getElementById('booking-equipment').value);
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('end-date').value;
+            const shippingAddress = document.getElementById('shipping-address').value;
+            
+            if (!equipmentId || !startDate || !endDate) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+            
+            const newBooking = {
+                id: state.bookings.length + 1,
+                equipmentId,
+                userName: state.currentRole === 'admin' ? 'Admin User' : 'Staff Member',
+                start: startDate,
+                end: endDate,
+                status: 'upcoming',
+                department: state.currentRole === 'admin' ? 'Admin' : 'Department',
+                shippingAddress,
+                dhlRate: state.currentBooking?.dhlRate || null,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Update equipment status
+            const equipmentIndex = state.equipment.findIndex(e => e.id === equipmentId);
+            if (equipmentIndex !== -1) {
+                state.equipment[equipmentIndex].status = 'booked';
+            }
+            
+            state.bookings.push(newBooking);
+            localStorage.setItem('equipmentRental_bookings', JSON.stringify(state.bookings));
+            localStorage.setItem('equipmentRental_equipment', JSON.stringify(state.equipment));
+            
+            updateBookingsTable();
+            renderEquipment();
+            showNotification('Booking confirmed successfully!');
+            
+            // Reset form
+            document.getElementById('booking-form').reset();
+            document.getElementById('dhl-rates').style.display = 'none';
+        }
+
+        function calculateDHL() {
+            const shippingAddress = document.getElementById('shipping-address').value;
+            
+            if (!shippingAddress) {
+                showNotification('Please enter shipping address', 'error');
+                return;
+            }
+            
+            // Simulate DHL API call
+            document.getElementById('rate-display').innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+                    <div class="loader"></div>
+                    <span>Calculating DHL rates...</span>
+                </div>
+            `;
+            
+            document.getElementById('dhl-rates').style.display = 'block';
+            
+            // Simulate API delay
+            setTimeout(() => {
+                const isEU = !shippingAddress.toLowerCase().includes('usa') && 
+                            !shippingAddress.toLowerCase().includes('united states');
+                
+                if (isEU) {
+                    // EU address
+                    const baseRate = 45.50;
+                    const markup = baseRate * 0.15; // 15% markup
+                    const total = baseRate + markup;
+                    
+                    document.getElementById('rate-display').innerHTML = `
+                        <div style="margin: 10px 0;">
+                            <p><strong>Base Rate:</strong> €${baseRate.toFixed(2)}</p>
+                            <p><strong>Company Markup (15%):</strong> €${markup.toFixed(2)}</p>
+                            <p><strong>Total:</strong> <span style="font-weight: bold; color: var(--primary);">€${total.toFixed(2)}</span></p>
+                            <p><strong>Estimated Transit:</strong> 2-3 business days</p>
+                        </div>
+                    `;
+                    
+                    state.currentBooking = { dhlRate: total.toFixed(2) };
+                } else {
+                    // Non-EU address
+                    document.getElementById('rate-display').innerHTML = `
+                        <div style="margin: 10px 0; padding: 10px; background: #fef3c7; border-radius: 6px;">
+                            <p><i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> <strong>Non-EU Destination</strong></p>
+                            <p>DHL rates not available for this destination. Admin has been notified for manual handling.</p>
+                            <p style="margin-top: 10px; color: #92400e;">
+                                <i class="fas fa-envelope"></i> Notification sent to admin@company.com
+                            </p>
+                        </div>
+                    `;
+                    
+                    showNotification('Non-EU shipment - Admin notified', 'warning');
+                }
+            }, 1500);
+        }
+
+        function updateBookingsTable() {
+            const table = document.getElementById('my-bookings').querySelector('tbody');
+            table.innerHTML = '';
+            
+            const userBookings = state.bookings.filter(b => 
+                b.userName === (state.currentRole === 'admin' ? 'Admin User' : 'Staff Member')
+            );
+            
+            userBookings.forEach(booking => {
+                const equipment = state.equipment.find(e => e.id === booking.equipmentId);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${equipment?.name || 'Unknown'}</td>
+                    <td>${booking.start} to ${booking.end}</td>
+                    <td><span class="status-${booking.status}">${booking.status}</span></td>
+                    <td>
+                        <button class="btn" onclick="openBookingModal(${booking.id})" style="padding: 5px 10px;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                `;
+                
+                table.appendChild(row);
+            });
+        }
+
+        function cancelBooking(bookingId) {
+            const bookingIndex = state.bookings.findIndex(b => b.id === bookingId);
+            if (bookingIndex === -1) return;
+            
+            const equipmentId = state.bookings[bookingIndex].equipmentId;
+            
+            // Update equipment status
+            const equipmentIndex = state.equipment.findIndex(e => e.id === equipmentId);
+            if (equipmentIndex !== -1) {
+                state.equipment[equipmentIndex].status = 'available';
+            }
+            
+            // Remove booking
+            state.bookings.splice(bookingIndex, 1);
+            
+            localStorage.setItem('equipmentRental_bookings', JSON.stringify(state.bookings));
+            localStorage.setItem('equipmentRental_equipment', JSON.stringify(state.equipment));
+            
+            updateBookingsTable();
+            renderEquipment();
+            closeModal('booking-details-modal');
+            showNotification('Booking cancelled');
+        }
+
+        // Calendar Functions
+        function renderCalendar() {
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            document.getElementById('current-month').textContent = 
+                `${monthNames[state.currentMonth]} ${state.currentYear}`;
+            
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            
+            // Day headers
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            days.forEach(day => {
+                const dayEl = document.createElement('div');
+                dayEl.textContent = day;
+                dayEl.style.fontWeight = '600';
+                calendar.appendChild(dayEl);
+            });
+            
+            // Get first day of month
+            const firstDay = new Date(state.currentYear, state.currentMonth, 1).getDay();
+            const daysInMonth = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+            
+            // Empty days
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                calendar.appendChild(empty);
+            }
+            
+            // Days of month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+                dayEl.textContent = day;
+                
+                // Check if day is booked
+                const dateStr = `${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isBooked = state.bookings.some(b => {
+                    const start = new Date(b.start);
+                    const end = new Date(b.end);
+                    const current = new Date(dateStr);
+                    return current >= start && current <= end;
+                });
+                
+                if (isBooked) {
+                    dayEl.classList.add('booked');
+                    dayEl.title = 'Booked - Not available';
+                } else {
+                    dayEl.classList.add('available');
+                    dayEl.title = 'Available for booking';
+                }
+                
+                // Highlight today
+                const today = new Date();
+                if (day === today.getDate() && 
+                    state.currentMonth === today.getMonth() && 
+                    state.currentYear === today.getFullYear()) {
+                    dayEl.style.border = '2px solid var(--primary)';
+                }
+                
+                calendar.appendChild(dayEl);
+            }
+        }
+
+        function prevMonth() {
+            if (state.currentMonth === 0) {
+                state.currentMonth = 11;
+                state.currentYear--;
+            } else {
+                state.currentMonth--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            if (state.currentMonth === 11) {
+                state.currentMonth = 0;
+                state.currentYear++;
+            } else {
+                state.currentMonth++;
+            }
+            renderCalendar();
+        }
+
+        // Warehouse Functions
+        function simulateScan() {
+            const input = document.getElementById('scan-input').value;
+            
+            if (!input) {
+                showNotification('Please enter or scan barcode', 'error');
+                return;
+            }
+            
+            // Find equipment by barcode
+            const equipment = state.equipment.find(e => e.barcode === input);
+            
+            if (!equipment) {
+                showNotification('Equipment not found', 'error');
+                return;
+            }
+            
+            document.getElementById('equipment-details').innerHTML = `
+                <div style="background: #f0f9ff; padding: 15px; border-radius: 8px;">
+                    <h5>${equipment.name}</h5>
+                    <p><strong>Barcode:</strong> ${equipment.barcode}</p>
+                    <p><strong>Category:</strong> ${equipment.category}</p>
+                    <p><strong>Condition:</strong> <span class="status-${equipment.status}">${equipment.status}</span></p>
+                </div>
+            `;
+            
+            document.getElementById('scan-result').style.display = 'block';
+            showNotification(`Scanned: ${equipment.name}`);
+        }
+
+        function processReturn() {
+            const condition1 = document.getElementById('condition1').checked;
+            const condition2 = document.getElementById('condition2').checked;
+            const condition3 = document.getElementById('condition3').checked;
+            const damageNotes = document.getElementById('damage-notes').value;
+            
+            if (!condition1 || !condition2 || !condition3) {
+                if (!confirm('Some condition checks are marked as failed. Mark equipment as damaged?')) {
+                    return;
+                }
+                
+                // Mark as damaged
+                const barcode = document.getElementById('scan-input').value;
+                const equipmentIndex = state.equipment.findIndex(e => e.barcode === barcode);
+                
+                if (equipmentIndex !== -1) {
+                    state.equipment[equipmentIndex].status = 'damaged';
+                    localStorage.setItem('equipmentRental_equipment', JSON.stringify(state.equipment));
+                    
+                    showNotification('Equipment marked as damaged', 'warning');
+                    
+                    // Log to damaged items
+                    const damagedLog = JSON.parse(localStorage.getItem('equipmentRental_damaged') || '[]');
+                    damagedLog.push({
+                        equipmentId: state.equipment[equipmentIndex].id,
+                        name: state.equipment[equipmentIndex].name,
+                        date: new Date().toISOString(),
+                        notes: damageNotes,
+                        status: 'pending'
+                    });
+                    localStorage.setItem('equipmentRental_damaged', JSON.stringify(damagedLog));
+                }
+            } else {
+                // Mark as available
+                const barcode = document.getElementById('scan-input').value;
+                const equipmentIndex = state.equipment.findIndex(e => e.barcode === barcode);
+                
+                if (equipmentIndex !== -1) {
+                    state.equipment[equipmentIndex].status = 'available';
+                    localStorage.setItem('equipmentRental_equipment', JSON.stringify(state.equipment));
+                    showNotification('Return processed successfully');
+                }
+            }
+            
+            // Reset form
+            document.getElementById('scan-result').style.display = 'none';
+            document.getElementById('scan-input').value = '';
+            document.getElementById('damage-notes').value = '';
+            document.getElementById('condition1').checked = false;
+            document.getElementById('condition2').checked = false;
+            document.getElementById('condition3').checked = false;
+            
+            updateWarehouseTables();
+            renderEquipment();
+        }
+
+        function updateWarehouseTables() {
+            // Today's returns
+            const todayTable = document.getElementById('today-returns').querySelector('tbody');
+            todayTable.innerHTML = '';
+            
+            const today = new Date().toISOString().split('T')[0];
+            const todayReturns = state.bookings.filter(b => b.end === today && b.status === 'active');
+            
+            todayReturns.forEach(booking => {
+                const equipment = state.equipment.find(e => e.id === booking.equipmentId);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${equipment?.name || 'Unknown'}</td>
+                    <td>${booking.userName}</td>
+                    <td>${booking.end}</td>
+                    <td><span class="status-${booking.status}">${booking.status}</span></td>
+                `;
+                
+                todayTable.appendChild(row);
+            });
+            
+            // Damaged items
+            const damagedTable = document.getElementById('damaged-items-table').querySelector('tbody');
+            damagedTable.innerHTML = '';
+            
+            const damagedItems = state.equipment.filter(e => e.status === 'damaged');
+            damagedItems.forEach(item => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${new Date().toLocaleDateString()}</td>
+                    <td><span class="status-damaged">damaged</span></td>
+                    <td>
+                        <button class="btn btn-success" onclick="repairItem(${item.id})" style="padding: 5px 10px;">
+                            <i class="fas fa-wrench"></i> Repair
+                        </button>
+                    </td>
+                `;
+                
+                damagedTable.appendChild(row);
+            });
+        }
+
+        function repairItem(equipmentId) {
+            const equipmentIndex = state.equipment.findIndex(e => e.id === equipmentId);
+            if (equipmentIndex !== -1) {
+                state.equipment[equipmentIndex].status = 'available';
+                localStorage.setItem('equipmentRental_equipment', JSON.stringify(state.equipment));
+                
+                showNotification('Equipment marked as repaired');
+                updateWarehouseTables();
+                renderEquipment();
+            }
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            // Update counts
+            const activeBookings = state.bookings.filter(b => b.status === 'active').length;
+            const availableEquipment = state.equipment.filter(e => e.status === 'available').length;
+            const damagedItems = state.equipment.filter(e => e.status === 'damaged').length;
+            
+            document.getElementById('active-bookings').textContent = activeBookings;
+            document.getElementById('available-equipment').textContent = availableEquipment;
+            document.getElementById('pending-returns').textContent = 8; // Hardcoded for demo
+            document.getElementById('damaged-items').textContent = damagedItems;
+            
+            // Recent bookings table
+            const recentTable = document.getElementById('recent-bookings').querySelector('tbody');
+            recentTable.innerHTML = '';
+            
+            const recentBookings = [...state.bookings]
+                .sort((a, b) => new Date(b.createdAt || b.start) - new Date(a.createdAt || a.start))
+                .slice(0, 5);
+            
+            recentBookings.forEach(booking => {
+                const equipment = state.equipment.find(e => e.id === booking.equipmentId);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${equipment?.name || 'Unknown'}</td>
+                    <td>${booking.userName}</td>
+                    <td>${booking.start} to ${booking.end}</td>
+                    <td><span class="status-${booking.status}">${booking.status}</span></td>
+                `;
+                
+                recentTable.appendChild(row);
+            });
+            
+            // Alerts
+            const alertsContainer = document.getElementById('alerts-container');
+            alertsContainer.innerHTML = '';
+            
+            const alerts = [];
+            
+            if (damagedItems > 0) {
+                alerts.push({
+                    type: 'danger',
+                    icon: 'fa-exclamation-triangle',
+                    text: `${damagedItems} damaged items need attention`
+                });
+            }
+            
+            if (activeBookings > 20) {
+                alerts.push({
+                    type: 'warning',
+                    icon: 'fa-calendar',
+                    text: 'High booking volume this week'
+                });
+            }
+            
+            // Non-EU shipment alert
+            alerts.push({
+                type: 'info',
+                icon: 'fa-globe-europe',
+                text: '1 non-EU shipment requires manual handling'
+            });
+            
+            alerts.forEach(alert => {
+                const alertEl = document.createElement('div');
+                alertEl.className = 'card';
+                alertEl.style.marginBottom = '10px';
+                alertEl.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas ${alert.icon}" style="color: var(--${alert.type});"></i>
+                        <div>${alert.text}</div>
+                    </div>
+                `;
+                alertsContainer.appendChild(alertEl);
+            });
+        }
+
+        // Reports Functions
+        function updateReports() {
+            // Update detailed report table
+            const reportTable = document.getElementById('detailed-report').querySelector('tbody');
+            reportTable.innerHTML = '';
+            
+            state.bookings.forEach(booking => {
+                const equipment = state.equipment.find(e => e.id === booking.equipmentId);
+                const start = new Date(booking.start);
+                const end = new Date(booking.end);
+                const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+                
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${booking.start}</td>
+                    <td>${equipment?.name || 'Unknown'}</td>
+                    <td>${booking.userName}</td>
+                    <td>${booking.department}</td>
+                    <td>${duration} days</td>
+                    <td><span class="status-${booking.status}">${booking.status}</span></td>
+                `;
+                
+                reportTable.appendChild(row);
+            });
+            
+            // Create chart
+            const ctx = document.getElementById('usage-chart').getContext('2d');
+            
+            // Destroy existing chart if exists
+            if (window.usageChart) {
+                window.usageChart.destroy();
+            }
+            
+            // Group by category
+            const categories = {};
+            state.bookings.forEach(booking => {
+                const equipment = state.equipment.find(e => e.id === booking.equipmentId);
+                if (equipment) {
+                    categories[equipment.category] = (categories[equipment.category] || 0) + 1;
+                }
+            });
+            
+            window.usageChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(categories).map(cat => 
+                        cat.charAt(0).toUpperCase() + cat.slice(1)
+                    ),
+                    datasets: [{
+                        label: 'Number of Bookings',
+                        data: Object.values(categories),
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#8b5cf6'
+                        ],
+                        borderColor: [
+                            '#2563eb',
+                            '#059669',
+                            '#d97706',
+                            '#dc2626',
+                            '#7c3aed'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Equipment Usage by Category'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportReport() {
+            const reportType = document.getElementById('report-type').value;
+            const format = document.querySelector('input[name="format"]:checked').value;
+            
+            showNotification(`Exporting ${reportType} report as ${format.toUpperCase()}...`);
+            
+            // Simulate export
+            setTimeout(() => {
+                showNotification(`Report exported successfully!`, 'success');
+                
+                // Create download link
+                const data = JSON.stringify({
+                    reportType,
+                    format,
+                    date: new Date().toISOString(),
+                    data: reportType === 'bookings' ? state.bookings : 
+                          reportType === 'equipment' ? state.equipment :
+                          reportType === 'damage' ? state.equipment.filter(e => e.status === 'damaged') : []
+                }, null, 2);
+                
+                const blob = new Blob([data], {type: 'text/plain'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `equipment-report-${new Date().toISOString().split('T')[0]}.${format}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 1500);
+        }
+
+        // Utility Functions
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('i');
+            const text = document.getElementById('notification-text');
+            
+            text.textContent = message;
+            
+            if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle';
+                icon.style.color = '#ef4444';
+                notification.style.background = '#fef2f2';
+            } else if (type === 'warning') {
+                icon.className = 'fas fa-exclamation-triangle';
+                icon.style.color = '#f59e0b';
+                notification.style.background = '#fffbeb';
+            } else {
+                icon.className = 'fas fa-check-circle';
+                icon.style.color = '#10b981';
+                notification.style.background = '#f0fdf4';
+            }
+            
+            notification.style.display = 'flex';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function setupDatePickers() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('start-date').min = today.toISOString().split('T')[0];
+            document.getElementById('start-date').value = today.toISOString().split('T')[0];
+            
+            document.getElementById('end-date').min = tomorrow.toISOString().split('T')[0];
+            document.getElementById('end-date').value = tomorrow.toISOString().split('T')[0];
+            
+            // Report dates
+            const lastWeek = new Date(today);
+            lastWeek.setDate(lastWeek.getDate() - 7);
+            
+            document.getElementById('report-start').value = lastWeek.toISOString().split('T')[0];
+            document.getElementById('report-end').value = today.toISOString().split('T')[0];
+        }
+
+        // Initialize date inputs
+        setupDatePickers();
+    </script>
+</body>
+</html>
